@@ -87,6 +87,33 @@ class ChatServices {
         .add(messageData);
   }
 
+  //get starred messages
+  Stream<QuerySnapshot> getStarredMessages(String userID, otherUserID) {
+    List<String> ids = [userID, otherUserID];
+    ids.sort();
+    String chatRoomID = ids.join("_");
+
+    return _firestore
+        .collection("chat_rooms")
+        .doc(chatRoomID)
+        .collection("messages")
+        .where("${MessageFields.starredBy}.$userID", isEqualTo: true)
+        .snapshots();
+  }
+   Stream<int> getStarredMessageCount(String userID, otherUserID) {
+    List<String> ids = [userID, otherUserID];
+    ids.sort();
+    String chatRoomID = ids.join("_");
+
+    return _firestore
+        .collection("chat_rooms")
+        .doc(chatRoomID)
+        .collection("messages")
+        .where("${MessageFields.starredBy}.$userID", isEqualTo: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.length);
+  }
+
   //get messages
   Stream<QuerySnapshot> getMessages(String userID, otherUserID) {
     List<String> ids = [userID, otherUserID];

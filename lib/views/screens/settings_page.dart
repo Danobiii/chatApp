@@ -20,12 +20,7 @@ class _SettingsPageState extends State<SettingsPage> {
       appBar: AppBar(),
 
       body: Center(
-        // margin: EdgeInsets.all(50),
-        // padding: EdgeInsets.all(25),
-        // decoration: BoxDecoration(
-        //   color: Theme.of(context).colorScheme.secondary,
-        //   borderRadius: BorderRadius.circular(12),
-        // ),
+       
         child: GestureDetector(
           onTap: () {
             context.read<ThemeProvider>().toggleButton();

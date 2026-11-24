@@ -3,6 +3,7 @@ import 'package:chat_app/core/components/my_textfield.dart';
 import 'package:chat_app/core/messagefields.dart';
 import 'package:chat_app/services/chat/chat_services.dart';
 import 'package:chat_app/services/chat/auth_services.dart';
+import 'package:chat_app/views/screens/view_profile_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -356,7 +357,18 @@ class _ChatPageState extends State<ChatPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.receiverEmail),
+        title: GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    ViewProfilePage(receiverID: MessageFields.receiverID),
+              ),
+            );
+          },
+          child: Text(widget.receiverEmail),
+        ),
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.grey,
         elevation: 0,
@@ -611,7 +623,11 @@ class _ChatPageState extends State<ChatPage> {
                             },
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: [Icon(Icons.edit), Text("Edit")],
+                              children: [
+                                Icon(Icons.edit),
+                                SizedBox(width: 8),
+                                Text("Edit"),
+                              ],
                             ),
                           ),
                         TextButton(
@@ -624,8 +640,11 @@ class _ChatPageState extends State<ChatPage> {
                             );
                           },
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(isStarred ? Icons.star_border : Icons.star),
+                              SizedBox(width: 8),
+
                               Text(isStarred ? "Unstar" : "Star"),
                             ],
                           ),
@@ -643,6 +662,8 @@ class _ChatPageState extends State<ChatPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.push_pin),
+                              SizedBox(width: 8),
+
                               Text(isMessagePinned ? "Unpin" : "Pin"),
                             ],
                           ),
