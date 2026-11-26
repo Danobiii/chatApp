@@ -363,7 +363,7 @@ class _ChatPageState extends State<ChatPage> {
               context,
               MaterialPageRoute(
                 builder: (context) =>
-                    ViewProfilePage(receiverID: MessageFields.receiverID),
+                    ViewProfilePage(receiverID: widget.receiverID),
               ),
             );
           },

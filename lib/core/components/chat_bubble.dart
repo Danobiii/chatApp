@@ -10,7 +10,7 @@ class ChatBubble extends StatelessWidget {
     super.key,
     required this.message,
     required this.isCurrentUser,
-    required this.isRead,
+     this.isRead = false,
   });
 
   @override

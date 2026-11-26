@@ -43,16 +43,7 @@ class AuthServices {
         'uid': userCredential.user!.uid,
         "email": email,
       }, SetOptions(merge: true));
-      //get reference to realtime database
-      // DatabaseReference userStatusRef = _userStatus
-      //     .ref()
-      //     .child('status')
-      //     .child(userCredential.user!.uid);
-
-      // //tell firebase what to do when a user disconnects
-      // userStatusRef.onDisconnect().update({"isOnline": false});
-      // //set online in realtim database
-      // userStatusRef.update({"isOnline": true});
+     
       return userCredential;
     } on FirebaseAuthException catch (e) {
       print("login error: ${e.code}");

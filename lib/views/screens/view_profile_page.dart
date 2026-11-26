@@ -1,5 +1,6 @@
 import 'package:chat_app/services/chat/auth_services.dart';
 import 'package:chat_app/services/chat/chat_services.dart';
+import 'package:chat_app/views/screens/starred_message_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -19,7 +20,7 @@ class _ViewProfilePageState extends State<ViewProfilePage> {
   @override
   void initState() {
     super.initState();
-    final String currentUserID = _authServices.getCurrentuser()!.uid;
+    String currentUserID = _authServices.getCurrentuser()!.uid;
     _getStarredMessageCountStream = _chatServices.getStarredMessageCount(
       currentUserID,
       widget.receiverID,
@@ -35,7 +36,14 @@ class _ViewProfilePageState extends State<ViewProfilePage> {
         child: Column(
           children: [
             GestureDetector(
-              onTap: () {},
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => StarredMessageScreen(receiverID: widget.receiverID,),
+                  ),
+                );
+              },
               child: Container(
                 padding: EdgeInsets.all(6),
                 decoration: BoxDecoration(

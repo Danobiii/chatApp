@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:cloudinary_public/cloudinary_public.dart';
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:chat_app/core/messagefields.dart';
 
@@ -98,13 +99,15 @@ class ChatServices {
         .doc(chatRoomID)
         .collection("messages")
         .where("${MessageFields.starredBy}.$userID", isEqualTo: true)
+        .orderBy("timeStamp", descending: false)
         .snapshots();
   }
-   Stream<int> getStarredMessageCount(String userID, otherUserID) {
+
+  Stream<int> getStarredMessageCount(String userID, otherUserID) {
     List<String> ids = [userID, otherUserID];
     ids.sort();
     String chatRoomID = ids.join("_");
-
+    debugPrint('star count room=$chatRoomID user=$userID');
     return _firestore
         .collection("chat_rooms")
         .doc(chatRoomID)
