@@ -46,8 +46,8 @@ Future<void> main() async {
 
   try {
     String? token = await messaging.getToken();
+  // ignore: empty_catches
   } catch (e) {
-    print("Failed to get FCM token: $e");
   }
   runApp(
     ChangeNotifierProvider(

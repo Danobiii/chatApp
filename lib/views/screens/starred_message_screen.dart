@@ -49,7 +49,7 @@ class _StarredMessageScreenState extends State<StarredMessageScreen> {
           return ListView.builder(
             itemCount: docs.length,
             itemBuilder: (context, i) {
-              _buildStarredMessage(docs[i]);
+              return _buildStarredMessage(docs[i]);
             },
           );
         },
