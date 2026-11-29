@@ -34,20 +34,10 @@ Future<void> main() async {
   //   await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
   //   FirebaseDatabase.instance.useDatabaseEmulator(emulatorHost, 9000);
   // }
-  await AuthServices().sessionExpiration();
-
-  final FirebaseMessaging messaging = FirebaseMessaging.instance;
-
-  NotificationSettings settings = await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
-
   try {
-    String? token = await messaging.getToken();
+    await AuthServices().sessionExpiration();
   } catch (e) {
-    print("Failed to get FCM token: $e");
+    debugPrint("session check failed: $e");
   }
   runApp(
     ChangeNotifierProvider(
@@ -56,7 +46,32 @@ Future<void> main() async {
       child: MyApp(),
     ),
   );
+
+  _setupMessaging();
 }
+
+Future<void> _setupMessaging() async {
+  try {
+    final FirebaseMessaging messaging = FirebaseMessaging.instance;
+    if (!await messaging.isSupported()) return;
+    await messaging.requestPermission(alert: true, badge: true, sound: true);
+    await messaging.getToken();
+  } catch (e) {
+    debugPrint("Messaging setup failed: $e");
+  }
+}
+
+// NotificationSettings settings = await messaging.requestPermission(
+//   alert: true,
+//   badge: true,
+//   sound: true,
+// );
+
+// try {
+//   String? token = await messaging.getToken();
+// } catch (e) {
+//   print("Failed to get FCM token: $e");
+// }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
