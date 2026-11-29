@@ -10,18 +10,29 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ChatPage extends StatefulWidget {
   final String receiverEmail;
   final String receiverID;
+  final String? scrollToMessageId;
 
-  ChatPage({super.key, required this.receiverEmail, required this.receiverID});
+  ChatPage({
+    super.key,
+    required this.receiverEmail,
+    required this.receiverID,
+    this.scrollToMessageId,
+  });
 
   @override
   State<ChatPage> createState() => _ChatPageState();
 }
 
 class _ChatPageState extends State<ChatPage> {
+  int _messageCount = 0;
+  final ItemScrollController _itemScroll = ItemScrollController();
+  bool _didJump = false;
+  String? _highlightedId;
   bool _isSameday(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
@@ -323,11 +334,13 @@ class _ChatPageState extends State<ChatPage> {
   //scroll controller
   final ScrollController _scrollController = ScrollController();
   void scrollDown() {
-    _scrollController.animateTo(
-      _scrollController.position.maxScrollExtent,
-      duration: const Duration(seconds: 1),
-      curve: Curves.fastOutSlowIn,
-    );
+    if (_itemScroll.isAttached && _messageCount > 0) {
+      _itemScroll.scrollTo(
+        index: _messageCount - 1,
+        duration: const Duration(seconds: 1),
+        curve: Curves.fastOutSlowIn,
+      );
+    }
   }
 
   //func to send mesage
@@ -416,18 +429,42 @@ class _ChatPageState extends State<ChatPage> {
       builder: (context, snapshot) {
         //errors
         if (snapshot.hasError) {
-          return Text("error:${snapshot.error}");
+          return Center(child: Text("error:${snapshot.error}"));
         }
         //loading
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Text("Loading");
+          return Center(child: const CircularProgressIndicator());
         }
         //double tick when inside chatpage
         List<String> ids = [MessageFields.senderID, widget.receiverID];
         ids.sort();
         String chatRoomID = ids.join("_");
-        _chatService.markMessagesAsRead(chatRoomID, MessageFields.senderID);
+        _chatService.markMessagesAsRead(chatRoomID, senderID);
         final docs = snapshot.data!.docs;
+        debugPrint('1. wanted id: ${widget.scrollToMessageId}');
+        debugPrint('2. chat has ${docs.length} messages');
+
+        _messageCount = docs.length;
+        if (!_didJump && widget.scrollToMessageId != null) {
+          final index = docs.indexWhere(
+            (d) => d.id == widget.scrollToMessageId,
+          );
+          if (index != -1) {
+            _didJump = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _itemScroll.scrollTo(
+                duration: const Duration(milliseconds: 400),
+                index: index,
+                alignment: 0.3,
+              );
+              setState(() => _highlightedId = widget.scrollToMessageId);
+              Future.delayed(const Duration(seconds: 2), () {
+                if (mounted) (_highlightedId = null);
+              });
+            });
+          }
+        }
+
         final pinnedDocs = docs.where((d) {
           final m = d.data() as Map<String, dynamic>;
           return m[MessageFields.isPinned] == true;
@@ -439,8 +476,8 @@ class _ChatPageState extends State<ChatPage> {
             if (latestPinned != null)
               _buildPinnedBanner(latestPinned.data() as Map<String, dynamic>),
             Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
+              child: ScrollablePositionedList.builder(
+                itemScrollController: _itemScroll,
                 itemCount: docs.length,
 
                 itemBuilder: (BuildContext context, int index) {
@@ -468,7 +505,12 @@ class _ChatPageState extends State<ChatPage> {
                     children: [
                       if (showSeperator && date != null)
                         _buildDateSeperation(_dateLabel(date)),
-                      _buildMessageItem(doc),
+                      Container(
+                        color: doc.id == _highlightedId
+                            ? Colors.yellow.withOpacity(0.25)
+                            : null,
+                        child: _buildMessageItem(doc),
+                      ),
                     ],
                   );
                 },

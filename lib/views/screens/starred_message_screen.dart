@@ -2,6 +2,7 @@ import 'package:chat_app/core/components/chat_bubble.dart';
 import 'package:chat_app/core/messagefields.dart';
 import 'package:chat_app/services/chat/auth_services.dart';
 import 'package:chat_app/services/chat/chat_services.dart';
+import 'package:chat_app/views/screens/chat_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -49,7 +50,7 @@ class _StarredMessageScreenState extends State<StarredMessageScreen> {
           return ListView.builder(
             itemCount: docs.length,
             itemBuilder: (context, i) {
-              _buildStarredMessage(docs[i]);
+              return _buildStarredMessage(docs[i]);
             },
           );
         },
@@ -58,6 +59,7 @@ class _StarredMessageScreenState extends State<StarredMessageScreen> {
   }
 
   Widget _buildStarredMessage(DocumentSnapshot doc) {
+    debugPrint('building starred: ${doc.data()}');
     final data = doc.data() as Map<String, dynamic>;
     final isCurrentUser =
         data[MessageFields.senderID] == _authServices.getCurrentuser()!.uid;
@@ -74,9 +76,22 @@ class _StarredMessageScreenState extends State<StarredMessageScreen> {
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         children: [
-          ChatBubble(
-            message: data[MessageFields.text], // the text, not starredBy
-            isCurrentUser: isCurrentUser,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.75,
+            ),
+            child: GestureDetector(
+              onTap: () {
+                Navigator.pop(
+                  context,
+                 
+                );
+              },
+              child: ChatBubble(
+                message: data[MessageFields.text],
+                isCurrentUser: isCurrentUser,
+              ),
+            ),
           ),
         ],
       ),
