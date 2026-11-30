@@ -437,7 +437,7 @@ class _ChatPageState extends State<ChatPage> {
         }
         //double tick when inside chatpage
         final currentUserID = _authServices.getCurrentuser()!.uid;
-        List<String> ids = [MessageFields.senderID, widget.receiverID];
+        List<String> ids = [currentUserID, widget.receiverID];
         ids.sort();
         String chatRoomID = ids.join("_");
         _chatService.markMessagesAsRead(chatRoomID, senderID);
