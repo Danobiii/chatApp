@@ -37,12 +37,15 @@ class _ViewProfilePageState extends State<ViewProfilePage> {
           children: [
             GestureDetector(
               onTap: () {
-                Navigator.push(
+              final messageId = Navigator.push<String>(
                   context,
                   MaterialPageRoute(
                     builder: (context) => StarredMessageScreen(receiverID: widget.receiverID,),
+                    
                   ),
+                  
                 );
+                // if (messageId != null) _scrollToMessage(messageId);
               },
               child: Container(
                 padding: EdgeInsets.all(6),

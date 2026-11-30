@@ -46,8 +46,8 @@ Future<void> main() async {
 
   try {
     String? token = await messaging.getToken();
-  // ignore: empty_catches
   } catch (e) {
+    print("Failed to get FCM token: $e");
   }
   runApp(
     ChangeNotifierProvider(
@@ -56,7 +56,32 @@ Future<void> main() async {
       child: MyApp(),
     ),
   );
+
+  _setupMessaging();
 }
+
+Future<void> _setupMessaging() async {
+  try {
+    final FirebaseMessaging messaging = FirebaseMessaging.instance;
+    if (!await messaging.isSupported()) return;
+    await messaging.requestPermission(alert: true, badge: true, sound: true);
+    await messaging.getToken();
+  } catch (e) {
+    debugPrint("Messaging setup failed: $e");
+  }
+}
+
+// NotificationSettings settings = await messaging.requestPermission(
+//   alert: true,
+//   badge: true,
+//   sound: true,
+// );
+
+// try {
+//   String? token = await messaging.getToken();
+// } catch (e) {
+//   print("Failed to get FCM token: $e");
+// }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

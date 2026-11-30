@@ -12,4 +12,5 @@ class MessageFields {
   static const isRead = "isRead";
   static const receiverID = "receiverID";
   static const starredBy = "starredBy";
+  static const receiverEmail = "receiverEmail";
 }
