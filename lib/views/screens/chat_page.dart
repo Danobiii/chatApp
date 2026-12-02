@@ -32,6 +32,11 @@ class _ChatPageState extends State<ChatPage> {
   // final ItemScrollController _itemScroll = ItemScrollController();
   // bool _didJump = false;
   // String? _highlightedId;
+  late final Stream<QuerySnapshot> _messagesStream;
+  late final Stream<bool> _typingStream;
+  late final String _currentUserID;
+  late final String _chatRoomID;
+  int _lastMessageCount = 0;
   bool _isSameday(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
@@ -282,7 +287,6 @@ class _ChatPageState extends State<ChatPage> {
         _pendingMedia = null;
         _pendingMediaType = null;
       });
-      scrollDown();
     }
   }
 
@@ -304,13 +308,20 @@ class _ChatPageState extends State<ChatPage> {
         Future.delayed(const Duration(milliseconds: 500), () => scrollDown());
       }
     });
-    Future.delayed(const Duration(milliseconds: 500), () => scrollDown());
+    // Future.delayed(const Duration(milliseconds: 500), () => scrollDown());
 
     //user typing status
     String currentUserID = _authServices.getCurrentuser()!.uid;
     List<String> ids = [currentUserID, widget.receiverID];
     ids.sort();
     String chatRoomID = ids.join("_");
+    _currentUserID = currentUserID;
+    _chatRoomID = chatRoomID;
+    _messagesStream = _chatService.getMessages(
+      widget.receiverID,
+      currentUserID,
+    );
+    _typingStream = _chatService.getTypingStatus(chatRoomID, widget.receiverID);
     _messageController.addListener(() {
       if (_messageController.text.isNotEmpty) {
         _chatService.setTypingStatus(chatRoomID, currentUserID, true);
@@ -318,7 +329,7 @@ class _ChatPageState extends State<ChatPage> {
         _chatService.setTypingStatus(chatRoomID, currentUserID, false);
       }
     });
-
+    scrollDown(animate: false);
     //mark messages as read when chat opens
     _chatService.markMessagesAsRead(chatRoomID, currentUserID);
   }
@@ -328,19 +339,24 @@ class _ChatPageState extends State<ChatPage> {
     myFocusNode.dispose();
     _messageController.dispose();
     super.dispose();
+    _scrollController.dispose();
   }
 
   //scroll controller
   final ScrollController _scrollController = ScrollController();
 
-  void scrollDown() {
+  void scrollDown({bool animate = true}) {
     if (!_scrollController.hasClients) return;
-
-    _scrollController.animateTo(
-      _scrollController.position.maxScrollExtent,
-      duration: Duration(seconds: 1),
-      curve: Curves.fastOutSlowIn,
-    );
+    final max = _scrollController.position.maxScrollExtent;
+    if (animate) {
+      _scrollController.animateTo(
+        max,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    } else {
+      _scrollController.jumpTo(max);
+    }
   }
 
   //func to send mesage
@@ -358,16 +374,10 @@ class _ChatPageState extends State<ChatPage> {
       //clear text controller
       _messageController.clear();
     }
-    scrollDown();
   }
 
   @override
   Widget build(BuildContext context) {
-    String currentUserId = _authServices.getCurrentuser()!.uid;
-    List<String> ids = [currentUserId, widget.receiverID];
-    ids.sort();
-    String chatRoomID = ids.join("_");
-
     return Scaffold(
       appBar: AppBar(
         title: GestureDetector(
@@ -390,7 +400,7 @@ class _ChatPageState extends State<ChatPage> {
         children: [
           Expanded(child: _buildMessageList()),
           StreamBuilder<bool>(
-            stream: _chatService.getTypingStatus(chatRoomID, widget.receiverID),
+            stream: _typingStream,
             builder: (context, snapshot) {
               bool isTyping = snapshot.data ?? false;
               if (isTyping) {
@@ -425,9 +435,9 @@ class _ChatPageState extends State<ChatPage> {
     String senderID = _authServices.getCurrentuser()!.uid;
 
     return StreamBuilder(
-      stream: _chatService.getMessages(widget.receiverID, senderID),
+      stream: _messagesStream,
       builder: (context, snapshot) {
-        //errors
+        //error
         if (snapshot.hasError) {
           return Center(child: Text("error:${snapshot.error}"));
         }
@@ -436,12 +446,25 @@ class _ChatPageState extends State<ChatPage> {
           return Center(child: const CircularProgressIndicator());
         }
         //double tick when inside chatpage
+        final docs = snapshot.data!.docs;
+        if (docs.length != _lastMessageCount) {
+          final firstLoad = _lastMessageCount == 0;
+          _lastMessageCount = docs.length;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            scrollDown(animate: !firstLoad);
+            if (firstLoad) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) scrollDown(animate: false);
+              });
+            }
+          });
+        }
         final currentUserID = _authServices.getCurrentuser()!.uid;
         List<String> ids = [currentUserID, widget.receiverID];
         ids.sort();
         String chatRoomID = ids.join("_");
         _chatService.markMessagesAsRead(chatRoomID, senderID);
-        final docs = snapshot.data!.docs;
         debugPrint('2. chat has ${docs.length} messages');
 
         // if (!_didJump && widget.scrollToMessageId != null) {
