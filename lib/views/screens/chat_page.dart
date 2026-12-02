@@ -347,15 +347,15 @@ class _ChatPageState extends State<ChatPage> {
 
   void scrollDown({bool animate = true}) {
     if (!_scrollController.hasClients) return;
-    final max = _scrollController.position.maxScrollExtent;
+    // final max = _scrollController.position.maxScrollExtent;
     if (animate) {
       _scrollController.animateTo(
-        max,
+        0.0,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
     } else {
-      _scrollController.jumpTo(max);
+      _scrollController.jumpTo(0.0);
     }
   }
 
@@ -446,7 +446,7 @@ class _ChatPageState extends State<ChatPage> {
           return Center(child: const CircularProgressIndicator());
         }
         //double tick when inside chatpage
-        final docs = snapshot.data!.docs;
+        final docs = snapshot.data!.docs.reversed.toList();
         if (docs.length != _lastMessageCount) {
           final firstLoad = _lastMessageCount == 0;
           _lastMessageCount = docs.length;
@@ -467,26 +467,6 @@ class _ChatPageState extends State<ChatPage> {
         _chatService.markMessagesAsRead(chatRoomID, senderID);
         debugPrint('2. chat has ${docs.length} messages');
 
-        // if (!_didJump && widget.scrollToMessageId != null) {
-        //   final index = docs.indexWhere(
-        //     (d) => d.id == widget.scrollToMessageId,
-        //   );
-        //   if (index != -1) {
-        //     _didJump = true;
-        //     WidgetsBinding.instance.addPostFrameCallback((_) {
-        //       _itemScroll.scrollTo(
-        //         duration: const Duration(milliseconds: 400),
-        //         index: index,
-        //         alignment: 0.3,
-        //       );
-        //       setState(() => _highlightedId = widget.scrollToMessageId);
-        //       Future.delayed(const Duration(seconds: 2), () {
-        //         if (mounted) (_highlightedId = null);
-        //       });
-        //     });
-        //   }
-        // }
-
         final pinnedDocs = docs.where((d) {
           final m = d.data() as Map<String, dynamic>;
           return m[MessageFields.isPinned] == true;
@@ -499,6 +479,7 @@ class _ChatPageState extends State<ChatPage> {
               _buildPinnedBanner(latestPinned.data() as Map<String, dynamic>),
             Expanded(
               child: ListView.builder(
+                reverse: true,
                 itemCount: docs.length,
                 controller: _scrollController,
                 itemBuilder: (BuildContext context, int index) {
