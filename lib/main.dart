@@ -34,21 +34,11 @@ Future<void> main() async {
   //   await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
   //   FirebaseDatabase.instance.useDatabaseEmulator(emulatorHost, 9000);
   // }
-  await AuthServices().sessionExpiration();
+  try{
+      await AuthServices().sessionExpiration();
 
-  final FirebaseMessaging messaging = FirebaseMessaging.instance;
+  }catch(e){debugPrint("session check failed $e");}
 
-  NotificationSettings settings = await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
-
-  try {
-    String? token = await messaging.getToken();
-  } catch (e) {
-    print("Failed to get FCM token: $e");
-  }
   runApp(
     ChangeNotifierProvider(
       create: (context) =>
