@@ -141,6 +141,6 @@ Git
 
 Chibuike Obi, Flutter Developer
 
-GitHub: github.com/Danobiii
+GitHub: [github.com/Danobiii](https://github.com/Danobiii)
 
 
